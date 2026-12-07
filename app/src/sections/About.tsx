@@ -1,22 +1,22 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Download, Github, Linkedin, Twitter, Mail } from 'lucide-react';
+import { Github, Linkedin, Twitter, Mail, ArrowUpRight } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const personalInfo = [
-  { label: 'Location:', value: 'Kenya' },
-  { label: 'Email:', value: 'sternomolo@gmail.com' },
-  { label: 'Phone:', value: '+254 719 243 935' },
-  { label: 'Freelance:', value: 'Available' },
+  { label: 'Location', value: 'Kenya (Remote Worldwide)' },
+  { label: 'Email', value: 'sternomolo@gmail.com' },
+  { label: 'Phone', value: '+254 719 243 935' },
+  { label: 'Availability', value: 'Open for Consulting' },
 ];
 
 const skills = [
-  { name: 'Web Development', percentage: 95 },
-  { name: 'Backend Systems', percentage: 90 },
-  { name: 'Mobile Apps', percentage: 85 },
-  { name: 'UI/UX Design', percentage: 80 },
+  { name: 'Web Architecture', percentage: 95 },
+  { name: 'Backend & APIs', percentage: 90 },
+  { name: 'Mobile Engineering', percentage: 85 },
+  { name: 'UI/UX Systems', percentage: 80 },
 ];
 
 export default function About() {
@@ -26,6 +26,7 @@ export default function About() {
   const skillsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const section = sectionRef.current;
     const left = leftRef.current;
     const right = rightRef.current;
@@ -33,56 +34,64 @@ export default function About() {
 
     if (!section || !left || !right || !skillsEl) return;
 
+    const progressBars = skillsEl.querySelectorAll('.progress-bar');
+
+    if (prefersReducedMotion) {
+      progressBars.forEach((bar, index) => {
+        (bar as HTMLElement).style.width = `${skills[index]?.percentage || 0}%`;
+      });
+      return;
+    }
+
     const ctx = gsap.context(() => {
-      // Left content animation
-      gsap.fromTo(left.children,
-        { x: -40, opacity: 0 },
+      gsap.fromTo(
+        left.children,
+        { y: 24, opacity: 0 },
         {
-          x: 0,
+          y: 0,
           opacity: 1,
-          duration: 0.7,
-          stagger: 0.1,
+          duration: 0.6,
+          stagger: 0.08,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: section,
-            start: 'top 70%',
-            toggleActions: 'play none none reverse'
-          }
+            start: 'top 78%',
+            once: true,
+          },
         }
       );
 
-      // Right content animation
-      gsap.fromTo(right.children,
-        { x: 40, opacity: 0 },
+      gsap.fromTo(
+        right.children,
+        { y: 24, opacity: 0 },
         {
-          x: 0,
+          y: 0,
           opacity: 1,
-          duration: 0.7,
-          stagger: 0.1,
+          duration: 0.6,
+          stagger: 0.08,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: section,
-            start: 'top 70%',
-            toggleActions: 'play none none reverse'
-          }
+            start: 'top 78%',
+            once: true,
+          },
         }
       );
 
-      // Skills animation
-      const progressBars = skillsEl.querySelectorAll('.progress-bar');
       progressBars.forEach((bar, index) => {
         const width = skills[index]?.percentage || 0;
-        gsap.fromTo(bar,
-          { width: '0%' },
+        gsap.fromTo(
+          bar,
+          { scaleX: 0 },
           {
-            width: `${width}%`,
-            duration: 1.2,
+            scaleX: width / 100,
+            duration: 0.9,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: skillsEl,
-              start: 'top 80%',
-              toggleActions: 'play none none reverse'
-            }
+              start: 'top 85%',
+              once: true,
+            },
           }
         );
       });
@@ -95,112 +104,117 @@ export default function About() {
     <section
       ref={sectionRef}
       id="about"
-      className="relative w-full py-20 px-6 lg:px-16 bg-white"
+      className="relative w-full py-20 lg:py-28 px-6 lg:px-12 border-t border-slate-200/80 dark:border-slate-800/80 bg-[#F8FAFC] dark:bg-[#070B12]"
     >
       <div className="max-w-7xl mx-auto">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20">
-
+        <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Column */}
-          <div ref={leftRef}>
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              About Me
+          <div ref={leftRef} className="lg:col-span-5">
+            <p className="text-sm font-medium text-cyan-700 dark:text-cyan-400 mb-2">
+              Background
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-5 text-balance">
+              System design first, clean code always.
             </h2>
 
-            <p className="text-gray-600 mb-8 leading-relaxed">
-              I like creating impactful digital experiences that solve real problems.
-              With expertise across the full stack, I transform complex requirements
-              into elegant, maintainable solutions.
+            <p className="text-slate-600 dark:text-slate-300 mb-8 leading-relaxed">
+              I transform complex product requirements into structured, maintainable web and mobile architectures designed to scale cleanly under real-world demand.
             </p>
 
-            {/* Download CV & Social */}
-            <div className="flex flex-wrap items-center gap-4 mb-10">
+            {/* Primary Profile Action & Socials */}
+            <div className="flex flex-wrap items-center gap-3 mb-10">
               <a
                 href="https://github.com/stern-dev"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-full font-medium text-sm transition-all duration-300 hover:bg-purple-700 hover:shadow-lg hover:shadow-purple-600/30"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 font-semibold text-sm transition-colors duration-200 whitespace-nowrap shrink-0"
               >
-                <Download className="w-4 h-4" />
-                View GitHub
+                <Github className="w-4 h-4" />
+                GitHub Profile
+                <ArrowUpRight className="w-4 h-4" />
               </a>
 
-              <div className="flex items-center gap-3">
-                <a
-                  href="https://github.com/stern-dev"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-blue-600 text-white transition-transform duration-300 hover:scale-110"
-                >
-                  <Github className="w-5 h-5" />
-                </a>
+              <div className="flex items-center gap-2">
                 <a
                   href="https://linkedin.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-blue-500 text-white transition-transform duration-300 hover:scale-110"
+                  aria-label="LinkedIn"
+                  className="w-11 h-11 flex items-center justify-center rounded-xl glass-panel glass-panel-hover text-slate-700 dark:text-slate-300 hover:text-cyan-700 dark:hover:text-cyan-300"
                 >
-                  <Linkedin className="w-5 h-5" />
+                  <Linkedin className="w-4 h-4" />
                 </a>
                 <a
                   href="https://twitter.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-sky-400 text-white transition-transform duration-300 hover:scale-110"
+                  aria-label="Twitter"
+                  className="w-11 h-11 flex items-center justify-center rounded-xl glass-panel glass-panel-hover text-slate-700 dark:text-slate-300 hover:text-cyan-700 dark:hover:text-cyan-300"
                 >
-                  <Twitter className="w-5 h-5" />
+                  <Twitter className="w-4 h-4" />
                 </a>
                 <a
                   href="mailto:sternomolo@gmail.com"
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-red-500 text-white transition-transform duration-300 hover:scale-110"
+                  aria-label="Email Stern Omolo"
+                  className="w-11 h-11 flex items-center justify-center rounded-xl glass-panel glass-panel-hover text-slate-700 dark:text-slate-300 hover:text-cyan-700 dark:hover:text-cyan-300"
                 >
-                  <Mail className="w-5 h-5" />
+                  <Mail className="w-4 h-4" />
                 </a>
               </div>
             </div>
 
-            {/* Personal Info */}
-            <div className="space-y-4">
+            {/* Personal Info List (Clean Hairline Separators) */}
+            <div className="divide-y divide-slate-200/80 dark:divide-slate-800/80 border-y border-slate-200/80 dark:border-slate-800/80">
               {personalInfo.map((item) => (
-                <div key={item.label} className="flex items-center gap-4">
-                  <span className="w-24 text-sm font-medium text-gray-500">{item.label}</span>
-                  <span className="text-sm text-gray-800 font-medium">{item.value}</span>
+                <div
+                  key={item.label}
+                  className="py-3.5 flex items-center justify-between gap-4 text-sm"
+                >
+                  <span className="text-slate-500 dark:text-slate-400">
+                    {item.label}
+                  </span>
+                  <span className="font-medium text-slate-900 dark:text-slate-100 text-right">
+                    {item.value}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right Column - Skills */}
-          <div ref={rightRef}>
-            <p className="text-gray-600 mb-8 leading-relaxed">
-              I build digital systems that solve real-world problems.
-
-              With a background in Computer Science and experience in full-stack web and mobile development, I design and develop scalable applications using JavaScript, Django, Flutter, and modern cloud-ready architectures. My work includes AI-powered tools, e-learning systems, and automotive platforms built using structured, production-oriented approaches.
-
-              I’m driven by curiosity in cybersecurity, cloud engineering, and intelligent systems — and I approach development not just as coding, but as system design
-            </p>
-
-            {/* Signature */}
-            <div className="mb-8">
-              <p className="text-2xl font-script text-purple-600 italic" style={{ fontFamily: 'cursive' }}>
-                Stern Omolo
-              </p>
+          {/* Right Column - Philosophy & Core Competencies */}
+          <div ref={rightRef} className="lg:col-span-7">
+            <div className="glass-panel rounded-2xl p-7 sm:p-8 mb-6">
+              <h3 className="font-display text-xl font-semibold text-slate-900 dark:text-white mb-4">
+                Engineering Philosophy
+              </h3>
+              <div className="space-y-4 text-slate-600 dark:text-slate-300 leading-relaxed text-[15px]">
+                <p>
+                  With a foundation in Computer Science and hands-on delivery across full-stack web and mobile engineering, I architect production applications using TypeScript, React, Django, Flutter, and cloud-native infrastructure.
+                </p>
+                <p>
+                  My portfolio spans AI-powered workflows, e-learning ecosystems, fintech interfaces, and automotive marketplaces. Driven by deep curiosity in cybersecurity, cloud engineering, and intelligent systems, I treat every build as deliberate systems design.
+                </p>
+              </div>
             </div>
 
             {/* Skills Grid */}
-            <div ref={skillsRef} className="grid grid-cols-2 gap-4">
+            <div ref={skillsRef} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {skills.map((skill) => (
                 <div
                   key={skill.name}
-                  className="bg-purple-50 rounded-2xl p-5 border border-purple-100"
+                  className="glass-panel rounded-2xl p-6"
                 >
-                  <p className="text-2xl font-bold text-purple-600 mb-1">
-                    {skill.percentage}%
-                  </p>
-                  <p className="text-xs text-gray-600 mb-3">{skill.name}</p>
-                  <div className="h-2 bg-purple-200 rounded-full overflow-hidden">
+                  <div className="flex items-baseline justify-between mb-3">
+                    <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                      {skill.name}
+                    </span>
+                    <span className="font-mono text-lg font-semibold text-cyan-700 dark:text-cyan-400 tabular-nums">
+                      {skill.percentage}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
                     <div
-                      className="progress-bar h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"
-                      style={{ width: '0%' }}
+                      className="progress-bar h-full w-full origin-left bg-gradient-to-r from-cyan-600 to-sky-500 dark:from-cyan-400 dark:to-sky-400 rounded-full"
                     />
                   </div>
                 </div>

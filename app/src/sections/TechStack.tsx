@@ -1,77 +1,85 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  Code2,
+  Database,
+  Server,
+  Cloud,
+  Box,
+  GitBranch,
+  Smartphone,
+  LayoutGrid,
+  Layers,
+  Cpu,
+  Terminal,
+  type LucideIcon,
+} from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const technologies = {
-  frontend: [
-    { name: 'React', icon: '⚛️' },
-    { name: 'Next.js', icon: '▲' },
-    { name: 'TypeScript', icon: 'TS' },
-    { name: 'Tailwind CSS', icon: '🎨' },
-    { name: 'Flutter', icon: 'F' },
-  ],
-  backend: [
-    { name: 'Node.js', icon: '🟢' },
-    { name: 'PostgreSQL', icon: '🐘' },
-    { name: 'MongoDB', icon: '🍃' },
-    { name: 'Redis', icon: '🔴' },
-    { name: 'Django', icon: '🌐' },
-  ],
-  tools: [
-    { name: 'Docker', icon: '🐳' },
-    { name: 'AWS', icon: '☁️' },
-    { name: 'Git', icon: '📦' },
-    { name: 'Figma', icon: '🎭' },
-  ],
-};
+type StackFilter = 'All' | 'Frontend' | 'Backend' | 'Cloud & DevOps';
+
+interface TechItem {
+  name: string;
+  layer: Exclude<StackFilter, 'All'>;
+  role: string;
+  icon: LucideIcon;
+}
+
+const filterTabs: StackFilter[] = ['All', 'Frontend', 'Backend', 'Cloud & DevOps'];
+
+const stackItems: TechItem[] = [
+  { name: 'React', layer: 'Frontend', role: 'Component UI', icon: Code2 },
+  { name: 'Next.js', layer: 'Frontend', role: 'SSR & Routing', icon: LayoutGrid },
+  { name: 'TypeScript', layer: 'Frontend', role: 'Type Safety', icon: Terminal },
+  { name: 'Tailwind CSS', layer: 'Frontend', role: 'Design Systems', icon: Layers },
+  { name: 'Flutter', layer: 'Frontend', role: 'Cross-Platform', icon: Smartphone },
+  { name: 'Node.js', layer: 'Backend', role: 'API Runtime', icon: Server },
+  { name: 'Django', layer: 'Backend', role: 'Web Framework', icon: Cpu },
+  { name: 'PostgreSQL', layer: 'Backend', role: 'Relational DB', icon: Database },
+  { name: 'MongoDB', layer: 'Backend', role: 'Document Store', icon: Database },
+  { name: 'Redis', layer: 'Backend', role: 'Cache & Queues', icon: Server },
+  { name: 'Docker', layer: 'Cloud & DevOps', role: 'Containers', icon: Box },
+  { name: 'AWS', layer: 'Cloud & DevOps', role: 'Cloud Infra', icon: Cloud },
+  { name: 'Git', layer: 'Cloud & DevOps', role: 'Version Control', icon: GitBranch },
+  { name: 'Figma', layer: 'Cloud & DevOps', role: 'UI Prototyping', icon: LayoutGrid },
+];
 
 export default function TechStack() {
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
-  const categoriesRef = useRef<(HTMLDivElement | null)[]>([]);
+  const [activeTab, setActiveTab] = useState<StackFilter>('All');
+
+  const visibleItems =
+    activeTab === 'All'
+      ? stackItems
+      : stackItems.filter((item) => item.layer === activeTab);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
     const section = sectionRef.current;
     const header = headerRef.current;
-    const categories = categoriesRef.current.filter(Boolean);
-
-    if (!section || !header || categories.length === 0) return;
+    if (!section || !header) return;
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(header,
-        { y: 30, opacity: 0 },
+      gsap.fromTo(
+        header,
+        { y: 20, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.7,
+          duration: 0.6,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: header,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse'
-          }
+            start: 'top 82%',
+            once: true,
+          },
         }
       );
-
-      categories.forEach((cat, index) => {
-        gsap.fromTo(cat,
-          { y: 50, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.6,
-            delay: index * 0.15,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: cat,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse'
-            }
-          }
-        );
-      });
     }, section);
 
     return () => ctx.revert();
@@ -81,89 +89,76 @@ export default function TechStack() {
     <section
       ref={sectionRef}
       id="tech"
-      className="relative w-full py-20 px-6 lg:px-16 bg-white"
+      className="relative w-full py-20 lg:py-28 px-6 lg:px-12 border-t border-slate-200/80 dark:border-slate-800/80 bg-[#F8FAFC] dark:bg-[#070B12]"
     >
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div ref={headerRef} className="text-center mb-16">
-          <p className="text-sm font-medium text-purple-600 uppercase tracking-wider mb-2">
-            MY TOOLKIT
-          </p>
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-            Tech Stack
-          </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            Technologies I use to bring ideas to life. Always learning, always evolving.
-          </p>
+        {/* Header & Filter Switcher */}
+        <div
+          ref={headerRef}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12"
+        >
+          <div className="max-w-2xl">
+            <p className="text-sm font-medium text-cyan-700 dark:text-cyan-400 mb-2">
+              Toolkit
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-3 text-balance">
+              Technologies &amp; engineering stack
+            </h2>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              Proven languages, frameworks, and cloud infrastructure tools selected for stability and speed.
+            </p>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Filter technologies by layer"
+            className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-xl glass-panel self-start lg:self-auto"
+          >
+            {filterTabs.map((tab) => {
+              const isActive = activeTab === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'bg-cyan-600 text-white dark:bg-cyan-400 dark:text-slate-950 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {tab}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Tech Categories */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Frontend */}
-          <div
-            ref={el => { categoriesRef.current[0] = el; }}
-            className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl p-8"
-          >
-            <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-              <span className="w-3 h-3 bg-purple-500 rounded-full" />
-              Frontend
-            </h3>
-            <div className="grid grid-cols-2 gap-4">
-              {technologies.frontend.map((tech) => (
-                <div
-                  key={tech.name}
-                  className="flex items-center gap-3 p-3 bg-white rounded-xl shadow-sm transition-transform duration-300 hover:-translate-y-1"
-                >
-                  <span className="text-2xl">{tech.icon}</span>
-                  <span className="text-sm font-medium text-gray-700">{tech.name}</span>
+        {/* Clean Architectural Stack Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+          {visibleItems.map((tech) => {
+            const Icon = tech.icon;
+            return (
+              <div
+                key={tech.name}
+                className="glass-panel glass-panel-hover rounded-2xl p-5 flex items-center gap-4"
+              >
+                <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-700 dark:text-cyan-400 shrink-0">
+                  <Icon className="w-4 h-4" />
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Backend */}
-          <div
-            ref={el => { categoriesRef.current[1] = el; }}
-            className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-3xl p-8"
-          >
-            <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-              <span className="w-3 h-3 bg-blue-500 rounded-full" />
-              Backend
-            </h3>
-            <div className="grid grid-cols-2 gap-4">
-              {technologies.backend.map((tech) => (
-                <div
-                  key={tech.name}
-                  className="flex items-center gap-3 p-3 bg-white rounded-xl shadow-sm transition-transform duration-300 hover:-translate-y-1"
-                >
-                  <span className="text-2xl">{tech.icon}</span>
-                  <span className="text-sm font-medium text-gray-700">{tech.name}</span>
+                <div className="min-w-0">
+                  <p className="font-display text-sm font-semibold text-slate-900 dark:text-white truncate">
+                    {tech.name}
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    {tech.role}
+                  </p>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Tools */}
-          <div
-            ref={el => { categoriesRef.current[2] = el; }}
-            className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-3xl p-8"
-          >
-            <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-              <span className="w-3 h-3 bg-green-500 rounded-full" />
-              Tools & DevOps
-            </h3>
-            <div className="grid grid-cols-2 gap-4">
-              {technologies.tools.map((tech) => (
-                <div
-                  key={tech.name}
-                  className="flex items-center gap-3 p-3 bg-white rounded-xl shadow-sm transition-transform duration-300 hover:-translate-y-1"
-                >
-                  <span className="text-2xl">{tech.icon}</span>
-                  <span className="text-sm font-medium text-gray-700">{tech.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

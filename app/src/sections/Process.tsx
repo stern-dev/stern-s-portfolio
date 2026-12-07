@@ -1,40 +1,40 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Search, PenTool, Code, TestTube, Rocket } from 'lucide-react';
+import { Compass, Layers, Code2, ShieldCheck, Rocket } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const steps = [
-  { 
-    icon: Search, 
-    label: 'Discovery', 
-    description: 'Understanding your goals and requirements',
-    color: 'bg-blue-500'
+  {
+    index: '01',
+    icon: Compass,
+    label: 'Discovery',
+    description: 'Clarify system goals, constraints, and technical scope.',
   },
-  { 
-    icon: PenTool, 
-    label: 'Design', 
-    description: 'Crafting the user experience',
-    color: 'bg-purple-500'
+  {
+    index: '02',
+    icon: Layers,
+    label: 'Architecture',
+    description: 'Define data models, interface hierarchy, and API contracts.',
   },
-  { 
-    icon: Code, 
-    label: 'Build', 
-    description: 'Writing clean, scalable code',
-    color: 'bg-pink-500'
+  {
+    index: '03',
+    icon: Code2,
+    label: 'Build',
+    description: 'Implement modular, strongly typed frontend and backend code.',
   },
-  { 
-    icon: TestTube, 
-    label: 'Test', 
-    description: 'Ensuring quality and performance',
-    color: 'bg-orange-500'
+  {
+    index: '04',
+    icon: ShieldCheck,
+    label: 'Verify',
+    description: 'Audit edge cases, performance budgets, and security controls.',
   },
-  { 
-    icon: Rocket, 
-    label: 'Ship', 
-    description: 'Launching to production',
-    color: 'bg-green-500'
+  {
+    index: '05',
+    icon: Rocket,
+    label: 'Ship',
+    description: 'Deploy cleanly to production with monitoring and documentation.',
   },
 ];
 
@@ -44,6 +44,9 @@ export default function Process() {
   const stepsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
     const section = sectionRef.current;
     const header = headerRef.current;
     const stepsEl = stepsRef.current;
@@ -51,93 +54,91 @@ export default function Process() {
     if (!section || !header || !stepsEl) return;
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(header,
-        { y: 30, opacity: 0 },
+      gsap.fromTo(
+        header,
+        { y: 20, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.7,
+          duration: 0.6,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: header,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse'
-          }
+            start: 'top 82%',
+            once: true,
+          },
         }
       );
 
       const stepItems = stepsEl.querySelectorAll('.step-item');
-      stepItems.forEach((item, index) => {
-        gsap.fromTo(item,
-          { y: 40, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.6,
-            delay: index * 0.1,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: stepsEl,
-              start: 'top 80%',
-              toggleActions: 'play none none reverse'
-            }
-          }
-        );
-      });
+      gsap.fromTo(
+        stepItems,
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: stepsEl,
+            start: 'top 84%',
+            once: true,
+          },
+        }
+      );
     }, section);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section 
+    <section
       ref={sectionRef}
       id="process"
-      className="relative w-full py-20 px-6 lg:px-16 bg-gradient-to-b from-purple-50 to-white"
+      className="relative w-full py-20 lg:py-28 px-6 lg:px-12 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-100/60 dark:bg-[#0A101B]"
     >
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div ref={headerRef} className="text-center mb-16">
-          <p className="text-sm font-medium text-purple-600 uppercase tracking-wider mb-2">
-            HOW I WORK
+        <div ref={headerRef} className="max-w-2xl mb-14">
+          <p className="text-sm font-medium text-cyan-700 dark:text-cyan-400 mb-2">
+            Methodology
           </p>
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-            My Process
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4 text-balance">
+            How projects move from idea to production
           </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            A proven approach that ensures every project delivers maximum value 
-            with minimal friction.
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+            A structured five-stage engineering workflow built to keep scope clear, code maintainable, and launches predictable.
           </p>
         </div>
 
         {/* Steps */}
         <div ref={stepsRef} className="relative">
-          {/* Connection Line */}
-          <div className="hidden lg:block absolute top-16 left-[10%] right-[10%] h-1 bg-gradient-to-r from-blue-200 via-purple-200 to-green-200 rounded-full" />
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
-            {steps.map((step, index) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+            {steps.map((step) => {
               const Icon = step.icon;
               return (
-                <div 
+                <div
                   key={step.label}
-                  className="step-item relative flex flex-col items-center text-center"
+                  className="step-item glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between"
                 >
-                  {/* Icon */}
-                  <div className={`relative w-20 h-20 ${step.color} rounded-2xl flex items-center justify-center mb-6 shadow-lg z-10`}>
-                    <Icon className="w-10 h-10 text-white" />
-                    <span className="absolute -top-2 -right-2 w-8 h-8 bg-white rounded-full flex items-center justify-center text-sm font-bold text-gray-900 shadow-md">
-                      {index + 1}
-                    </span>
+                  <div>
+                    <div className="flex items-center justify-between mb-5">
+                      <div className="w-11 h-11 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-700 dark:text-cyan-400">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className="font-mono text-sm font-semibold text-cyan-700 dark:text-cyan-400 tabular-nums">
+                        {step.index}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white mb-2">
+                      {step.label}
+                    </h3>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {step.description}
+                    </p>
                   </div>
-                  
-                  {/* Content */}
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">
-                    {step.label}
-                  </h3>
-                  <p className="text-sm text-gray-600">
-                    {step.description}
-                  </p>
                 </div>
               );
             })}

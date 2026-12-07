@@ -1,23 +1,27 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, Download } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Sun, Moon } from 'lucide-react';
+import { useTheme } from '../hooks/useTheme';
 
 const navLinks = [
-  { label: 'Home', href: '#hero' },
   { label: 'About', href: '#about' },
   { label: 'Services', href: '#services' },
-  { label: 'Portfolio', href: '#work' },
+  { label: 'Work', href: '#work' },
+  { label: 'Process', href: '#process' },
   { label: 'Contact', href: '#contact' },
 ];
 
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      setIsScrolled(window.scrollY > 32);
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -43,31 +47,31 @@ export default function Navigation() {
 
   return (
     <>
-      {/* Fixed Navigation Bar */}
-      <nav 
-        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 ${
-          isScrolled 
-            ? 'bg-white/95 backdrop-blur-md shadow-lg py-3' 
-            : 'bg-transparent py-5'
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          isScrolled
+            ? 'glass-nav py-3.5'
+            : 'bg-transparent py-5 border-b border-transparent'
         }`}
       >
-        <div className="flex items-center justify-between px-6 lg:px-16">
-          {/* Logo */}
-          <a 
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-8 px-6 lg:px-12">
+          {/* Zone 1: Brand Wordmark */}
+          <a
             href="#hero"
             onClick={(e) => {
               e.preventDefault();
               handleLinkClick('#hero');
             }}
-            className={`text-xl font-bold tracking-tight transition-colors duration-300 ${
-              isScrolled ? 'text-purple-700' : 'text-white'
-            }`}
+            className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-md"
           >
             STERN
           </a>
 
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-8">
+          {/* Zone 2: Concise Navigation Links */}
+          <nav
+            aria-label="Primary"
+            className="hidden lg:flex items-center gap-8"
+          >
             {navLinks.map((link) => (
               <a
                 key={link.label}
@@ -76,74 +80,65 @@ export default function Navigation() {
                   e.preventDefault();
                   handleLinkClick(link.href);
                 }}
-                className={`text-sm font-medium transition-colors duration-300 hover:text-purple-500 ${
-                  isScrolled ? 'text-gray-700' : 'text-white/90'
-                }`}
+                className="relative py-1 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors duration-200 whitespace-nowrap shrink-0 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-cyan-600 dark:after:bg-cyan-400 after:transition-all after:duration-200 hover:after:w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-sm"
               >
                 {link.label}
               </a>
             ))}
-          </div>
+          </nav>
 
-          {/* Right Side */}
-          <div className="flex items-center gap-4">
-            {/* Download CV Button */}
-            <a 
-              href="https://github.com/stern-dev"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`hidden md:flex items-center gap-2 px-5 py-2.5 rounded-full font-medium text-sm transition-all duration-300 ${
-                isScrolled 
-                  ? 'bg-purple-600 text-white hover:bg-purple-700' 
-                  : 'bg-white/20 text-white hover:bg-white/30 backdrop-blur-sm'
-              }`}
+          {/* Zone 3: Single Primary Action */}
+          <div className="flex items-center gap-3 shrink-0">
+            <a
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLinkClick('#contact');
+              }}
+              className="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-cyan-600 text-white hover:bg-cyan-500 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
             >
-              <Download className="w-4 h-4" />
-              GitHub
+              Get in Touch
+              <ArrowUpRight className="w-4 h-4" />
             </a>
 
-            {/* Menu Button */}
             <button
+              type="button"
               onClick={() => setIsOpen(true)}
-              className={`lg:hidden flex items-center justify-center w-10 h-10 rounded-full transition-colors duration-300 ${
-                isScrolled 
-                  ? 'bg-purple-100 text-purple-700' 
-                  : 'bg-white/20 text-white'
-              }`}
+              aria-label="Open navigation menu"
+              className="lg:hidden flex items-center justify-center w-11 h-11 rounded-lg glass-panel text-slate-800 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
             >
               <Menu className="w-5 h-5" />
             </button>
           </div>
         </div>
-      </nav>
+      </header>
 
-      {/* Mobile Menu Overlay */}
-      <div 
-        className={`fixed inset-0 z-[200] bg-purple-900 transition-all duration-500 ${
-          isOpen 
-            ? 'opacity-100 pointer-events-auto' 
+      {/* Mobile Navigation Drawer */}
+      <div
+        aria-hidden={!isOpen}
+        className={`fixed inset-0 z-[100] bg-slate-50/95 dark:bg-[#070B12]/95 backdrop-blur-2xl transition-all duration-300 lg:hidden ${
+          isOpen
+            ? 'opacity-100 pointer-events-auto'
             : 'opacity-0 pointer-events-none'
         }`}
       >
-        <div className="relative w-full h-full flex flex-col items-center justify-center px-6">
-          {/* Close Button */}
-          <button
-            onClick={() => setIsOpen(false)}
-            className="absolute top-5 right-6 flex items-center justify-center w-10 h-10 bg-white/10 rounded-full text-white hover:bg-white/20 transition-colors duration-300"
-          >
-            <X className="w-5 h-5" />
-          </button>
-
-          {/* Logo */}
-          <div className="absolute top-5 left-6">
-            <span className="text-xl font-bold text-white tracking-tight">
+        <div className="relative w-full h-full flex flex-col justify-between p-6">
+          <div className="flex items-center justify-between">
+            <span className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               STERN
             </span>
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="Close navigation menu"
+              className="flex items-center justify-center w-11 h-11 rounded-lg glass-panel text-slate-800 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
-          {/* Navigation Links */}
-          <nav className="flex flex-col items-center gap-6">
-            {navLinks.map((link, index) => (
+          <nav className="flex flex-col gap-5 my-auto">
+            {navLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
@@ -151,38 +146,30 @@ export default function Navigation() {
                   e.preventDefault();
                   handleLinkClick(link.href);
                 }}
-                className="text-2xl font-semibold text-white transition-all duration-300 hover:text-purple-300"
-                style={{
-                  transitionDelay: isOpen ? `${index * 50}ms` : '0ms',
-                  opacity: isOpen ? 1 : 0,
-                  transform: isOpen ? 'translateY(0)' : 'translateY(20px)',
-                }}
+                className="font-display text-3xl font-semibold text-slate-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          {/* Contact Info */}
-          <div 
-            className="absolute bottom-10 left-6 right-6 flex flex-col items-center gap-2"
-            style={{
-              transitionDelay: isOpen ? '250ms' : '0ms',
-              opacity: isOpen ? 1 : 0,
-            }}
-          >
-            <a 
-              href="mailto:sternomolo@gmail.com"
-              className="text-sm text-purple-300 hover:text-white transition-colors duration-300"
+          <div className="flex flex-col gap-4 pt-6 border-t border-slate-200 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex items-center justify-between w-full px-4 py-3 rounded-xl glass-panel text-sm font-medium text-slate-800 dark:text-slate-200"
             >
-              sternomolo@gmail.com
-            </a>
-            <a 
-              href="tel:+254719243935"
-              className="text-sm text-purple-300 hover:text-white transition-colors duration-300"
-            >
-              +254 719 243 935
-            </a>
+              <span>{isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}</span>
+              {isDark ? <Sun className="w-4 h-4 text-cyan-400" /> : <Moon className="w-4 h-4 text-cyan-600" />}
+            </button>
+            <div className="flex flex-col gap-1 text-sm text-slate-600 dark:text-slate-400">
+              <a href="mailto:sternomolo@gmail.com" className="hover:text-cyan-600 dark:hover:text-cyan-400">
+                sternomolo@gmail.com
+              </a>
+              <a href="tel:+254719243935" className="hover:text-cyan-600 dark:hover:text-cyan-400">
+                +254 719 243 935
+              </a>
+            </div>
           </div>
         </div>
       </div>

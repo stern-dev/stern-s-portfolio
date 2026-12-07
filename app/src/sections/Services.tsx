@@ -1,54 +1,61 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { 
-  Globe, 
-  Server, 
-  Smartphone, 
-  Palette, 
+import {
+  Globe,
+  Server,
+  Smartphone,
+  Layers,
   Cpu,
-  ArrowRight
+  Cloud,
+  ArrowRight,
 } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const services = [
   {
+    index: '01',
     icon: Globe,
     title: 'Web Development',
-    description: 'React, Next.js, and performant frontends built with modern best practices.',
-    color: 'from-purple-500 to-purple-600'
+    description:
+      'High-performance React, Next.js, and TypeScript frontends engineered for speed, responsiveness, and accessibility.',
   },
   {
+    index: '02',
     icon: Server,
     title: 'Backend Systems',
-    description: 'APIs, databases, and reliable infrastructure designed for scale.',
-    color: 'from-blue-500 to-blue-600'
+    description:
+      'Resilient REST and GraphQL APIs, relational databases, and fault-tolerant architectures designed to scale.',
   },
   {
+    index: '03',
     icon: Smartphone,
-    title: 'Mobile Apps',
-    description: 'Cross-platform builds with React Native that feel native.',
-    color: 'from-pink-500 to-pink-600'
+    title: 'Mobile Applications',
+    description:
+      'Cross-platform iOS and Android builds with Flutter and React Native delivering crisp native ergonomics.',
   },
   {
-    icon: Palette,
-    title: 'UI/UX Design',
-    description: 'Clean interfaces with accessible patterns that users love.',
-    color: 'from-orange-500 to-orange-600'
+    index: '04',
+    icon: Layers,
+    title: 'UI/UX Engineering',
+    description:
+      'Cohesive design systems, clear visual hierarchy, and accessible interaction patterns built for real users.',
   },
   {
+    index: '05',
     icon: Cpu,
     title: 'AI & Automation',
-    description: 'Smart features integrated responsibly to enhance productivity.',
-    color: 'from-green-500 to-green-600'
+    description:
+      'Practical LLM integrations, intelligent document pipelines, and workflow automation embedded securely.',
   },
   {
-    icon: Server,
-    title: 'Cloud Services',
-    description: 'AWS, Docker, and scalable cloud infrastructure solutions.',
-    color: 'from-cyan-500 to-cyan-600'
-  }
+    index: '06',
+    icon: Cloud,
+    title: 'Cloud Infrastructure',
+    description:
+      'Containerized deployments, CI/CD pipelines, and AWS/Docker environments optimized for reliability.',
+  },
 ];
 
 export default function Services() {
@@ -57,6 +64,9 @@ export default function Services() {
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
     const section = sectionRef.current;
     const header = headerRef.current;
     const cards = cardsRef.current.filter(Boolean);
@@ -64,38 +74,37 @@ export default function Services() {
     if (!section || !header || cards.length === 0) return;
 
     const ctx = gsap.context(() => {
-      // Header animation
-      gsap.fromTo(header,
-        { y: 30, opacity: 0 },
+      gsap.fromTo(
+        header,
+        { y: 20, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.7,
+          duration: 0.6,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: header,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse'
-          }
+            start: 'top 82%',
+            once: true,
+          },
         }
       );
 
-      // Cards animation
       cards.forEach((card, index) => {
-        gsap.fromTo(card,
-          { y: 50, opacity: 0, scale: 0.95 },
+        gsap.fromTo(
+          card,
+          { y: 28, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            scale: 1,
-            duration: 0.6,
-            delay: index * 0.1,
+            duration: 0.55,
+            delay: index * 0.06,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: card,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse'
-            }
+              start: 'top 88%',
+              once: true,
+            },
           }
         );
       });
@@ -104,21 +113,29 @@ export default function Services() {
     return () => ctx.revert();
   }, []);
 
+  const scrollToContact = () => {
+    const el = document.getElementById('contact');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <section 
+    <section
       ref={sectionRef}
       id="services"
-      className="relative w-full py-20 px-6 lg:px-16 bg-gray-50"
+      className="relative w-full py-20 lg:py-28 px-6 lg:px-12 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-100/60 dark:bg-[#0A101B]"
     >
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div ref={headerRef} className="text-center mb-16">
-          <p className="text-sm font-medium text-purple-600 uppercase tracking-wider mb-2">
-            WHAT I DO
+        <div ref={headerRef} className="max-w-2xl mb-14">
+          <p className="text-sm font-medium text-cyan-700 dark:text-cyan-400 mb-2">
+            Capabilities
           </p>
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
-            Our Services
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4 text-balance">
+            End-to-end engineering services
           </h2>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+            Focused technical execution from interface architecture to production cloud deployment.
+          </p>
         </div>
 
         {/* Services Grid */}
@@ -128,35 +145,38 @@ export default function Services() {
             return (
               <div
                 key={service.title}
-                ref={el => { cardsRef.current[index] = el; }}
-                className="group relative bg-white rounded-3xl p-8 shadow-sm border border-gray-100 transition-all duration-500 hover:shadow-xl hover:-translate-y-2"
+                ref={(el) => {
+                  cardsRef.current[index] = el;
+                }}
+                className="group glass-panel glass-panel-hover rounded-2xl p-7 flex flex-col justify-between hover:-translate-y-1"
               >
-                {/* Icon */}
-                <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${service.color} flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
-                  <Icon className="w-8 h-8 text-white" />
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-700 dark:text-cyan-400">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span className="font-mono text-xs text-slate-400 dark:text-slate-500 tabular-nums">
+                      {service.index}
+                    </span>
+                  </div>
+
+                  <h3 className="font-display text-xl font-semibold text-slate-900 dark:text-white mb-2.5">
+                    {service.title}
+                  </h3>
+
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                    {service.description}
+                  </p>
                 </div>
 
-                {/* Title */}
-                <h3 className="text-xl font-bold text-gray-900 mb-3">
-                  {service.title}
-                </h3>
-
-                {/* Description */}
-                <p className="text-sm text-gray-600 leading-relaxed mb-6">
-                  {service.description}
-                </p>
-
-                {/* Link */}
-                <a 
-                  href="#contact"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-purple-600 transition-all duration-300 group-hover:gap-3"
+                <button
+                  type="button"
+                  onClick={scrollToContact}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-cyan-700 dark:text-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors w-fit"
                 >
-                  Learn more
-                  <ArrowRight className="w-4 h-4" />
-                </a>
-
-                {/* Hover Decoration */}
-                <div className="absolute top-4 right-4 w-8 h-8 rounded-full bg-purple-100 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  Discuss this service
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                </button>
               </div>
             );
           })}
