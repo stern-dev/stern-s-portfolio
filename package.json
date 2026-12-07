@@ -1,0 +1,14 @@
+{
+  "name": "stern-s-portfolio",
+  "private": true,
+  "workspaces": [
+    "app",
+    "server"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=my-app",
+    "build": "npm run build --workspace=my-app",
+    "lint": "npm run lint --workspace=my-app",
+    "preview": "npm run preview --workspace=my-app"
+  }
+}

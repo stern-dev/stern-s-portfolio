@@ -5,8 +5,22 @@ import { PrismaClient } from '@prisma/client';
 
 dotenv.config();
 const app = express();
-const prisma = new PrismaClient();
-const PORT = process.env.PORT || 4000;
+let prisma: any;
+try {
+    prisma = new PrismaClient();
+} catch {
+    console.warn('[AI Studio] Database not connected — using mock');
+    const noOp = {
+        findMany: async () => [],
+        findFirst: async () => null,
+        findUnique: async () => null,
+        create: async (d: any) => d?.data ?? {},
+        update: async (d: any) => d?.data ?? {},
+        delete: async () => ({}),
+    };
+    prisma = new Proxy({}, { get: () => noOp });
+}
+const PORT = Number(process.env.PORT) || 4000;
 
 app.use(cors());
 app.use(express.json());
@@ -27,18 +41,28 @@ app.post('/api/contact', async (req, res) => {
 
 // optionally list messages (for admin)
 app.get('/api/contact', async (req, res) => {
-    const messages = await prisma.contactMessage.findMany({
-        orderBy: { createdAt: 'desc' }
-    });
-    res.json(messages);
+    try {
+        const messages = await prisma.contactMessage.findMany({
+            orderBy: { createdAt: 'desc' }
+        });
+        res.json(messages);
+    } catch (err) {
+        console.error(err);
+        res.json([]);
+    }
 });
 
 // endpoint to serve CV URL
 app.get('/api/cv', async (req, res) => {
-    const entry = await prisma.cvUpload.findFirst({ orderBy: { uploadedAt: 'desc' } });
-    if (entry) {
-        res.json(entry);
-    } else {
+    try {
+        const entry = await prisma.cvUpload.findFirst({ orderBy: { uploadedAt: 'desc' } });
+        if (entry) {
+            res.json(entry);
+        } else {
+            res.status(404).json({ error: 'No CV found' });
+        }
+    } catch (err) {
+        console.error(err);
         res.status(404).json({ error: 'No CV found' });
     }
 });
@@ -55,6 +79,6 @@ app.post('/api/cv', async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`Portfolio backend listening on ${PORT}`);
 });
